@@ -121,13 +121,13 @@ def main() -> None:
     parser.add_argument("source", nargs="?", type=Path, default=BASE / "Data",
                         help="jedna fotografie nebo složka, výchozí Data")
     parser.add_argument("--method", choices=["otsu", "adaptive", "both"], default="both")
-    parser.add_argument("--channel", choices=["gray", "lab-b"], default="lab-b",
-                        help="lab-b pro šedý kov na teplém podkladu, gray pro jasový kontrast")
+    parser.add_argument("--channel", choices=["gray", "lab-b", "auto"], default="auto",
+                        help="auto podle sytosti, lab-b pro šedý kov na teplém podkladu, gray pro jasový kontrast")
     parser.add_argument("--truth", type=Path, help="ruční počty, výchozí pocty.csv vedle fotek")
     parser.add_argument("--output", type=Path, default=BASE / "Results" / "porovnani",
                         help="výstupní složka, výchozí Results/porovnani")
     parser.add_argument("--dark-background", action="store_true", help="obrátí kontrast")
-    parser.add_argument("--block-size", type=int, default=301, help="lichá šířka okolí")
+    parser.add_argument("--block-size", type=int, default=101, help="lichá šířka okolí")
     parser.add_argument("--c", type=int, default=4, help="konstanta adaptivního prahu")
     args = parser.parse_args()
     try:

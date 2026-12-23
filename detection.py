@@ -86,3 +86,37 @@ class WasherDetector:
             if len(part) >= 5 and self._is_round(part) and self._fits(part, hole):
                 result.append((part, hole))
         return result
+
+    def combine(self, mask: np.ndarray, reverse: np.ndarray) -> list:
+        """Spojí světlé a tmavé kandidáty podle polohy a porovná rozměry."""
+        candidates = self.detect(mask) + self.detect(reverse)
+        rings = []
+        circles = []
+        # Přednost mají objekty s otvorem. Jeden střed započteme jen jednou.
+        for outer, hole in candidates:
+            if hole is None:
+                continue
+            (x, y), radius = cv2.minEnclosingCircle(outer)
+            if any(hypot(x - u, y - v) < 0.6 * max(radius, r)
+                   for u, v, r in circles):
+                continue
+            circles.append((x, y, radius))
+            rings.append((outer, hole))
+
+        # V sadě mají podložky podobnou velikost. Velká mince s barevným
+        # středem může po prahování také obsahovat zdánlivý otvor.
+        if len(rings) >= 3:
+            typical = np.median([r for _, _, r in circles])
+            for i, (_, _, radius) in enumerate(circles):
+                if radius > 1.45 * typical:
+                    rings[i] = (rings[i][0], None)
+
+        for outer, hole in candidates:
+            if hole is not None:
+                continue
+            (x, y), radius = cv2.minEnclosingCircle(outer)
+            if all(hypot(x - u, y - v) >= 0.6 * max(radius, r)
+                   for u, v, r in circles):
+                circles.append((x, y, radius))
+                rings.append((outer, None))
+        return rings

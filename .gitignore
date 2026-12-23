@@ -1,0 +1,12 @@
+>> __pycache__/
+>> *.pyc
+>> .venv/
+>> .vscode/
+>> "@ | Add-Content .gitignore
+Get-Location
+Get-Location
+@"
+__pycache__/
+*.pyc
+.venv/
+.vscode/
