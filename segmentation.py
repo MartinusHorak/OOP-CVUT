@@ -1,5 +1,5 @@
-import os
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -30,16 +30,39 @@ class AdaptiveSegmenter(Segmenter):
 
 if __name__ == "__main__":
 
-    gray = np.array([
-        [220, 220, 220, 220, 220],
-        [220,  40,  40,  40, 220],
-        [220,  40, 220,  40, 220],
-        [220,  40,  40,  40, 220],
-        [220, 220, 220, 220, 220]
-    ], dtype=np.uint8)
+    image_path = Path(__file__).parent / "Data" / "washers_01.png"
 
+    image = cv2.imread(str(image_path))
+
+    if image is None:
+        raise FileNotFoundError(f"Image not found: {image_path}")
+
+    # Conversion to grayscale
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+    # Create an instance of OtsuSegmenter
     otsu = OtsuSegmenter()
 
+    # Image segmentation
     binary_image = otsu.segment(gray)
 
-    print(binary_image)
+    # Image dimensions
+    print(f"Original image: {image.shape}")
+    print(f"Grayscale image: {gray.shape}")
+    print(f"Binary image: {binary_image.shape}")
+
+    # Display images
+    cv2.imshow("Original image", image)
+    cv2.imshow("Grayscale image", gray)
+    cv2.imshow("Binary image", binary_image)
+
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+
+    print(image.shape)
+    print(image.dtype)
+
+    cv2.imshow("Original image", image)
+
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
